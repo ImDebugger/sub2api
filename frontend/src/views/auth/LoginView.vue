@@ -12,7 +12,7 @@
         </p>
       </div>
       <!-- Login Form -->
-      <form @submit.prevent="handleLogin" class="login-form space-y-5">
+      <form @submit.prevent="handleLogin" class="space-y-5">
         <!-- Email Input -->
         <div>
           <label for="email" class="input-label mb-2">
@@ -20,10 +20,7 @@
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <svg aria-hidden="true" class="field-icon" viewBox="0 0 16 16" fill="currentColor">
-                <path fill-rule="evenodd" d="M0 2h16v12H0zM2 4v8h12V4z" />
-                <path d="M2 4h2v1h2v2h4V5h2V4h2v2h-2v1h-2v2H6V7H4V6H2z" />
-              </svg>
+              <PixelFieldIcon name="mail" />
             </div>
             <input
               id="email"
@@ -56,10 +53,7 @@
           </div>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <svg aria-hidden="true" class="field-icon" viewBox="0 0 16 16" fill="currentColor">
-                <path fill-rule="evenodd" d="M2 6h2V2h2V0h4v2h2v4h2v10H2zM6 2v4h4V2zM4 8v6h8V8z" />
-                <path d="M7 10h2v2H7z" />
-              </svg>
+              <PixelFieldIcon name="lock" />
             </div>
             <input
               id="password"
@@ -108,7 +102,7 @@
         <button
           type="submit"
           :disabled="authActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn login-button w-full"
+          class="btn pixel-submit w-full"
         >
           <svg
             v-if="isLoading"
@@ -240,6 +234,7 @@ import DingTalkOAuthSection from '@/components/auth/DingTalkOAuthSection.vue'
 import OidcOAuthSection from '@/components/auth/OidcOAuthSection.vue'
 import WechatOAuthSection from '@/components/auth/WechatOAuthSection.vue'
 import EmailOAuthButtons from '@/components/auth/EmailOAuthButtons.vue'
+import PixelFieldIcon from '@/components/auth/PixelFieldIcon.vue'
 import LoginAgreementPrompt from '@/components/auth/LoginAgreementPrompt.vue'
 import TotpLoginModal from '@/components/auth/TotpLoginModal.vue'
 import Icon from '@/components/icons/Icon.vue'
@@ -752,37 +747,6 @@ function handle2FACancel(): void {
   .pixel-key {
     @apply mb-2 h-12 w-12;
   }
-}
-
-.field-icon {
-  @apply h-4 w-4 text-accent-500 dark:text-dark-400;
-}
-
-.login-form .input-label {
-  @apply font-semibold text-accent-800 dark:text-dark-200;
-}
-
-.login-form .input {
-  @apply h-12 rounded-md border-2 text-base sm:text-sm;
-}
-
-.login-form .input:not(.input-error) {
-  @apply border-accent-300 focus:border-primary-600 dark:border-dark-600 dark:focus:border-primary-400;
-}
-
-.login-button {
-  @apply h-12 rounded-md border-2 border-primary-900 bg-primary-700 text-base font-bold text-white;
-  @apply hover:bg-primary-800 enabled:active:translate-y-0.5 active:scale-100;
-  @apply dark:border-primary-300 dark:bg-primary-400 dark:text-dark-950 dark:hover:bg-primary-300 dark:focus:ring-offset-dark-900;
-  box-shadow: 0 3px 0 theme('colors.primary.900');
-}
-
-.login-button:enabled:active {
-  box-shadow: none;
-}
-
-.login-form :deep(.btn-secondary) {
-  @apply rounded-md;
 }
 
 .fade-enter-active,

@@ -63,6 +63,13 @@
           >
             {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
           </router-link>
+          <router-link
+            v-if="showRegister"
+            to="/register"
+            class="register-link min-h-10 px-4 font-medium"
+          >
+            {{ t('auth.signUp') }}
+          </router-link>
         </div>
       </nav>
     </header>
@@ -76,12 +83,21 @@
         />
         <h1 class="[overflow-wrap:anywhere] text-3xl font-bold md:text-4xl">{{ siteName }}</h1>
         <p class="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere] text-base text-gray-600 dark:text-dark-300">{{ siteSubtitle }}</p>
-        <router-link
-          :to="isAuthenticated ? dashboardPath : '/login'"
-          class="mt-8 inline-flex min-h-10 items-center justify-center rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700"
-        >
-          {{ isAuthenticated ? t('home.goToDashboard') : t('home.login') }}
-        </router-link>
+        <div class="mt-8 flex flex-wrap justify-center gap-3">
+          <router-link
+            :to="isAuthenticated ? dashboardPath : '/login'"
+            class="inline-flex min-h-10 items-center justify-center rounded-lg bg-primary-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-primary-700"
+          >
+            {{ isAuthenticated ? t('home.goToDashboard') : t('home.login') }}
+          </router-link>
+          <router-link
+            v-if="showRegister"
+            to="/register"
+            class="inline-flex min-h-10 items-center rounded-lg border border-primary-600 px-5 text-sm font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-dark-800"
+          >
+            {{ t('auth.signUp') }}
+          </router-link>
+        </div>
       </div>
     </main>
 
@@ -94,9 +110,9 @@
   <div v-else id="home" class="bg-white text-accent-900 dark:bg-dark-950 dark:text-white">
     <header class="relative z-20 border-b border-accent-900/5 dark:border-dark-800" @keydown.esc="menuOpen = false">
       <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8 lg:h-[72px]">
-        <router-link to="/home" class="flex min-w-0 items-center gap-2.5" @click="menuOpen = false">
+        <router-link to="/home" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5" @click="menuOpen = false">
           <img :src="siteLogo || '/logo.svg'" class="h-9 w-9 shrink-0 rounded-xl object-contain" alt="" />
-          <span class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ siteName }}</span>
+          <span class="truncate text-base font-bold tracking-tight max-[359px]:sr-only sm:text-2xl">{{ siteName }}</span>
         </router-link>
 
         <nav
@@ -109,16 +125,10 @@
           <button @click="featureSection?.scrollIntoView()">{{ t('home.capabilities') }}</button>
           <router-link v-if="showModelPlazaEntry" to="/model-plaza">{{ t('nav.modelPlaza') }}</router-link>
           <router-link to="/key-usage">{{ t('home.usage') }}</router-link>
-          <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1">
-            GitHub
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M4 12 12 4M4 4h8v8" />
-            </svg>
-          </a>
         </nav>
 
-        <div class="flex shrink-0 items-center gap-0.5 sm:gap-2">
-          <LocaleSwitcher class="sm:[&>button>span:first-child]:hidden" />
+        <div class="flex shrink-0 items-center gap-1 sm:gap-2">
+          <LocaleSwitcher class="max-sm:[&>button>svg]:hidden sm:[&>button>span:first-child]:hidden" />
           <button
             class="rounded-lg p-2 text-accent-600 hover:bg-accent-100 dark:text-dark-300 dark:hover:bg-dark-800"
             :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
@@ -129,10 +139,17 @@
           <span class="mx-2 hidden h-5 w-px bg-accent-200 sm:block dark:bg-dark-700"></span>
           <router-link
             :to="isAuthenticated ? dashboardPath : '/login'"
-            class="inline-flex min-h-9 items-center gap-2 rounded-lg bg-accent-900 px-3 text-sm font-semibold text-white transition-colors hover:bg-accent-700 sm:px-5 dark:bg-white dark:text-dark-900 dark:hover:bg-dark-200"
+            class="inline-flex min-h-9 items-center gap-2 rounded-lg bg-accent-900 px-2 text-sm font-semibold text-white transition-colors hover:bg-accent-700 sm:px-5 dark:bg-white dark:text-dark-900 dark:hover:bg-dark-200"
           >
             <span v-if="isAuthenticated && userInitial" class="hidden text-primary-400 sm:inline dark:text-primary-700">{{ userInitial }}</span>
             {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
+          </router-link>
+          <router-link
+            v-if="showRegister"
+            to="/register"
+            class="register-link min-h-9 px-2 font-semibold transition-colors sm:px-5"
+          >
+            {{ t('auth.signUp') }}
           </router-link>
           <button
             class="rounded-lg p-2 hover:bg-accent-100 lg:hidden dark:hover:bg-dark-800"
@@ -240,7 +257,6 @@
         <p class="[overflow-wrap:anywhere]">&copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}</p>
         <div class="flex gap-5">
           <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ t('home.docs') }}</a>
-          <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
         </div>
       </div>
     </footer>
@@ -319,11 +335,11 @@ const isHomeContentUrl = computed(() => {
 // Theme
 const isDark = ref(document.documentElement.classList.contains('dark'))
 
-// GitHub URL
-const githubUrl = 'https://github.com/Wei-Shaw/sub2api'
-
 // Auth state
 const isAuthenticated = computed(() => authStore.isAuthenticated)
+const showRegister = computed(() =>
+  !isAuthenticated.value && !appStore.backendModeEnabled && appStore.cachedPublicSettings?.registration_enabled === true,
+)
 const modelPlazaRequiresAuth = computed(
   () => appStore.cachedPublicSettings?.model_plaza_require_auth === true,
 )
@@ -374,6 +390,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.register-link {
+  @apply inline-flex items-center rounded-lg bg-primary-700 text-sm text-white hover:bg-primary-800;
+  @apply dark:bg-primary-300 dark:text-dark-950 dark:hover:bg-primary-200;
+}
+
 .home-navigation {
   @apply absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 text-sm font-medium text-accent-600 shadow-lg dark:bg-dark-950 dark:text-dark-300;
   @apply lg:static lg:flex lg:shrink-0 lg:flex-row lg:items-center lg:gap-7 lg:border-none lg:p-0 lg:shadow-none xl:gap-9;

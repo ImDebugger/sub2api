@@ -169,6 +169,33 @@ onMounted(() => {
   @apply inset-0 bg-white dark:bg-dark-900;
 }
 
+.pixel-panel :deep(.input-label) {
+  @apply font-semibold text-accent-800 dark:text-dark-200;
+}
+
+.pixel-panel :deep(.input) {
+  @apply h-12 rounded-md border-2 text-base sm:text-sm;
+}
+
+.pixel-panel :deep(.input:not(.input-error, .border-green-500, .border-red-500)) {
+  @apply border-accent-300 focus:border-primary-600 dark:border-dark-600 dark:focus:border-primary-400;
+}
+
+.pixel-panel :deep(.pixel-submit) {
+  @apply h-12 rounded-md border-2 border-primary-900 bg-primary-700 text-base font-bold text-white;
+  @apply hover:bg-primary-800 enabled:active:translate-y-0.5 active:scale-100;
+  @apply dark:border-primary-300 dark:bg-primary-400 dark:text-dark-950 dark:hover:bg-primary-300 dark:focus:ring-offset-dark-900;
+  box-shadow: 0 3px 0 theme('colors.primary.900');
+}
+
+.pixel-panel :deep(.pixel-submit:enabled:active) {
+  box-shadow: none;
+}
+
+.pixel-panel :deep(.btn-secondary) {
+  @apply rounded-md;
+}
+
 .pixel-scene footer {
   text-shadow: 0 1px 3px theme('colors.dark.950');
 }

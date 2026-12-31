@@ -1,12 +1,22 @@
 <template>
-  <AuthLayout>
-    <div class="space-y-6">
+  <AuthLayout pixel>
+    <div class="space-y-5">
       <!-- Title -->
       <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+        <svg aria-hidden="true" class="mx-auto mb-3 h-12 w-12" viewBox="0 0 24 24" shape-rendering="crispEdges">
+          <!-- Pixel avatar and gold plus -->
+          <path fill="#113b49" d="M7 1h6v1h2v2h1v6h-2v2h-2v1H8v-1H6v-2H4V4h1V2h2zM6 13h8v1h2v2h2v6H2v-6h2v-2h2z" />
+          <path fill="#0d9488" d="M7 3h6v1h1v5h-2v2H8V9H6V4h1zM6 15h8v2h2v3H4v-3h2z" />
+          <path fill="#2dd4bf" d="M7 3h5v1h1v4h-2v2H8V9H6V4h1zM6 15h6v2h2v2H4v-2h2z" />
+          <path fill="#ccfbf1" d="M8 4h3v1H9v2H7V5h1zM6 16h3v1H7v1H5v-1h1z" />
+          <path fill="#713f12" d="M16 12h5v3h3v5h-3v3h-5v-3h-3v-5h3z" />
+          <path fill="#f59e0b" d="M17 13h3v3h3v3h-3v3h-3v-3h-3v-3h3z" />
+          <path fill="#fde68a" d="M17 13h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
+        </svg>
+        <h1 class="text-3xl font-bold tracking-tight">
           {{ t('auth.createAccount') }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
+        </h1>
+        <p class="mt-2 text-sm text-accent-500 [overflow-wrap:anywhere] dark:text-dark-400">
           {{ t('auth.signUpToStart', { siteName }) }}
         </p>
       </div>
@@ -35,7 +45,7 @@
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="mail" size="md" class="text-gray-400 dark:text-dark-500" />
+              <PixelFieldIcon name="mail" />
             </div>
             <input
               id="email"
@@ -59,7 +69,7 @@
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
+              <PixelFieldIcon name="lock" />
             </div>
             <input
               id="password"
@@ -75,6 +85,7 @@
             <button
               type="button"
               :disabled="registrationActionDisabled"
+              :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
               @click="showPassword = !showPassword"
               class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
             >
@@ -94,7 +105,7 @@
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
+              <PixelFieldIcon name="lock" />
             </div>
             <input
               id="confirmPassword"
@@ -110,6 +121,7 @@
             <button
               type="button"
               :disabled="registrationActionDisabled"
+              :aria-label="showConfirmPassword ? t('auth.hidePassword') : t('auth.showPassword')"
               @click="showConfirmPassword = !showConfirmPassword"
               class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
             >
@@ -270,11 +282,11 @@
         <button
           type="submit"
           :disabled="registrationActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn pixel-submit w-full"
         >
           <svg
             v-if="isLoading"
-            class="-ml-1 mr-2 h-4 w-4 animate-spin text-white"
+            class="h-4 w-4 animate-spin"
             fill="none"
             viewBox="0 0 24 24"
           >
@@ -292,7 +304,6 @@
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          <Icon v-else name="userPlus" size="md" class="mr-2" />
           {{
             isLoading
               ? t('auth.processing')
@@ -355,7 +366,7 @@
         {{ t('auth.alreadyHaveAccount') }}
         <router-link
           to="/login"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+          class="font-semibold text-primary-700 transition-colors hover:underline dark:text-primary-400 dark:hover:text-primary-300"
         >
           {{ t('auth.signIn') }}
         </router-link>
@@ -373,6 +384,7 @@ import LinuxDoOAuthSection from '@/components/auth/LinuxDoOAuthSection.vue'
 import OidcOAuthSection from '@/components/auth/OidcOAuthSection.vue'
 import WechatOAuthSection from '@/components/auth/WechatOAuthSection.vue'
 import EmailOAuthButtons from '@/components/auth/EmailOAuthButtons.vue'
+import PixelFieldIcon from '@/components/auth/PixelFieldIcon.vue'
 import LoginAgreementPrompt from '@/components/auth/LoginAgreementPrompt.vue'
 import Icon from '@/components/icons/Icon.vue'
 import TurnstileWidget from '@/components/CaptchaChallenge.vue'

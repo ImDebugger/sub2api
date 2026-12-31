@@ -10,6 +10,9 @@ const { appStore, authStore } = vi.hoisted(() => ({
     siteLogo: '',
     docUrl: '',
     publicSettingsLoaded: true,
+    get backendModeEnabled() {
+      return this.cachedPublicSettings.backend_mode_enabled === true
+    },
     fetchPublicSettings: vi.fn(),
   },
   authStore: {
@@ -135,6 +138,26 @@ describe('HomeView compact mode', () => {
 
   it('links unauthenticated visitors to login', () => {
     expect(compactDestination(mountHome({ compact_home_enabled: true }))).toBe('/login')
+  })
+
+  it.each([false, true])('places registration next to login when enabled (compact: %s)', (compact) => {
+    const wrapper = mountHome({ compact_home_enabled: compact, registration_enabled: true })
+    const links = wrapper.get('header').findAllComponents(RouterLinkStub).map((link) => link.props('to'))
+    expect(links.slice(-2)).toEqual(['/login', '/register'])
+    if (compact) {
+      expect(wrapper.get('main').findAllComponents(RouterLinkStub).map((link) => link.props('to')))
+        .toEqual(['/login', '/register'])
+    }
+  })
+
+  it.each([
+    { signedIn: true, enabled: true, backend: false },
+    { signedIn: false, enabled: false, backend: false },
+    { signedIn: false, enabled: true, backend: true },
+  ])('hides registration for %o', ({ signedIn, enabled, backend }) => {
+    authStore.isAuthenticated = signedIn
+    const wrapper = mountHome({ registration_enabled: enabled, backend_mode_enabled: backend })
+    expect(wrapper.findAllComponents(RouterLinkStub).map((link) => link.props('to'))).not.toContain('/register')
   })
 
   it('links authenticated users to their dashboard', () => {
