@@ -111,6 +111,28 @@ describe('HomeView compact mode', () => {
     expect(wrapper.find('.terminal-container').exists()).toBe(true)
   })
 
+  it('uses the configured docs and signed-in destination on the default page', () => {
+    authStore.isAuthenticated = true
+    authStore.isAdmin = true
+    const wrapper = mountHome({ doc_url: 'https://example.com/docs' })
+
+    expect(wrapper.get('main a.secondary-action').attributes('href')).toBe('https://example.com/docs')
+    expect(wrapper.get('main').findComponent(RouterLinkStub).props('to')).toBe('/admin/dashboard')
+  })
+
+  it('offers local examples without docs and keeps the configured API prefix when switching requests', async () => {
+    const wrapper = mountHome({ api_base_url: 'https://example.com/gateway/v1/' })
+    expect(wrapper.find('main button.secondary-action').exists()).toBe(true)
+    const terminal = wrapper.get('.terminal-container')
+    expect(terminal.get('code').text()).toContain('https://example.com/gateway/v1/models')
+
+    await terminal.get('button[aria-pressed="false"]').trigger('click')
+    const chat = terminal.get('code').text()
+    expect(chat).toContain('https://example.com/gateway/v1/chat/completions')
+    expect(chat).toContain('Bearer $API_KEY')
+    expect(chat).toContain('MODEL_ID')
+  })
+
   it('links unauthenticated visitors to login', () => {
     expect(compactDestination(mountHome({ compact_home_enabled: true }))).toBe('/login')
   })

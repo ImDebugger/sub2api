@@ -1,25 +1,29 @@
 <template>
-  <AuthLayout>
+  <AuthLayout pixel>
     <div class="space-y-6">
       <!-- Title -->
       <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+        <div class="pixel-key mx-auto mb-3 h-14 w-14" aria-hidden="true"></div>
+        <h1 class="text-3xl font-bold tracking-tight">
           {{ t('auth.welcomeBack') }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
-          {{ t('auth.signInToAccount') }}
+        </h1>
+        <p class="mt-2 whitespace-pre-wrap text-sm text-accent-500 [overflow-wrap:anywhere] dark:text-dark-400">
+          {{ appStore.cachedPublicSettings?.site_subtitle || t('auth.signInToAccount') }}
         </p>
       </div>
       <!-- Login Form -->
-      <form @submit.prevent="handleLogin" class="space-y-5">
+      <form @submit.prevent="handleLogin" class="login-form space-y-5">
         <!-- Email Input -->
         <div>
-          <label for="email" class="input-label">
+          <label for="email" class="input-label mb-2">
             {{ t('auth.emailLabel') }}
           </label>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="mail" size="md" class="text-gray-400 dark:text-dark-500" />
+              <svg aria-hidden="true" class="field-icon" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M0 2h16v12H0zM2 4v8h12V4z" />
+                <path d="M2 4h2v1h2v2h4V5h2V4h2v2h-2v1h-2v2H6V7H4V6H2z" />
+              </svg>
             </div>
             <input
               id="email"
@@ -38,12 +42,24 @@
 
         <!-- Password Input -->
         <div>
-          <label for="password" class="input-label">
-            {{ t('auth.passwordLabel') }}
-          </label>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <label for="password" class="input-label mb-0">
+              {{ t('auth.passwordLabel') }}
+            </label>
+            <router-link
+              v-if="passwordResetEnabled && !backendModeEnabled"
+              to="/forgot-password"
+              class="text-sm font-medium text-primary-700 transition-colors hover:underline dark:text-primary-400 dark:hover:text-primary-300"
+            >
+              {{ t('auth.forgotPassword') }}
+            </router-link>
+          </div>
           <div class="relative">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
+              <svg aria-hidden="true" class="field-icon" viewBox="0 0 16 16" fill="currentColor">
+                <path fill-rule="evenodd" d="M2 6h2V2h2V0h4v2h2v4h2v10H2zM6 2v4h4V2zM4 8v6h8V8z" />
+                <path d="M7 10h2v2H7z" />
+              </svg>
             </div>
             <input
               id="password"
@@ -58,6 +74,7 @@
             />
             <button
               type="button"
+              :aria-label="showPassword ? t('auth.hidePassword') : t('auth.showPassword')"
               @click="showPassword = !showPassword"
               :disabled="authActionDisabled"
               class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
@@ -65,16 +82,6 @@
               <Icon v-if="showPassword" name="eyeOff" size="md" />
               <Icon v-else name="eye" size="md" />
             </button>
-          </div>
-          <div class="mt-1 flex items-center justify-between">
-            <span></span>
-            <router-link
-              v-if="passwordResetEnabled && !backendModeEnabled"
-              to="/forgot-password"
-              class="text-sm font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
-            >
-              {{ t('auth.forgotPassword') }}
-            </router-link>
           </div>
         </div>
 
@@ -101,11 +108,11 @@
         <button
           type="submit"
           :disabled="authActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn login-button w-full"
         >
           <svg
             v-if="isLoading"
-            class="-ml-1 mr-2 h-4 w-4 animate-spin text-white"
+            class="h-4 w-4 animate-spin"
             fill="none"
             viewBox="0 0 24 24"
           >
@@ -123,8 +130,10 @@
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          <Icon v-else name="login" size="md" class="mr-2" />
           {{ isLoading ? t('auth.signingIn') : t('auth.signIn') }}
+          <svg v-if="!isLoading" aria-hidden="true" class="h-4 w-4" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1h2v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H8v-2h2v-2h2V9H0V7h12V5h-2V3H8z" />
+          </svg>
         </button>
 
         <LoginAgreementPrompt
@@ -202,7 +211,7 @@
         {{ t('auth.dontHaveAccount') }}
         <router-link
           to="/register"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+          class="font-semibold text-primary-700 transition-colors hover:underline dark:text-primary-400 dark:hover:text-primary-300"
         >
           {{ t('auth.signUp') }}
         </router-link>
@@ -734,6 +743,48 @@ function handle2FACancel(): void {
 </script>
 
 <style scoped>
+.pixel-key {
+  background: url('/gateway-features.png') no-repeat 0 50% / 300% 100%;
+  image-rendering: pixelated;
+}
+
+@media (max-height: 820px) {
+  .pixel-key {
+    @apply mb-2 h-12 w-12;
+  }
+}
+
+.field-icon {
+  @apply h-4 w-4 text-accent-500 dark:text-dark-400;
+}
+
+.login-form .input-label {
+  @apply font-semibold text-accent-800 dark:text-dark-200;
+}
+
+.login-form .input {
+  @apply h-12 rounded-md border-2 text-base sm:text-sm;
+}
+
+.login-form .input:not(.input-error) {
+  @apply border-accent-300 focus:border-primary-600 dark:border-dark-600 dark:focus:border-primary-400;
+}
+
+.login-button {
+  @apply h-12 rounded-md border-2 border-primary-900 bg-primary-700 text-base font-bold text-white;
+  @apply hover:bg-primary-800 enabled:active:translate-y-0.5 active:scale-100;
+  @apply dark:border-primary-300 dark:bg-primary-400 dark:text-dark-950 dark:hover:bg-primary-300 dark:focus:ring-offset-dark-900;
+  box-shadow: 0 3px 0 theme('colors.primary.900');
+}
+
+.login-button:enabled:active {
+  box-shadow: none;
+}
+
+.login-form :deep(.btn-secondary) {
+  @apply rounded-md;
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: all 0.3s ease;

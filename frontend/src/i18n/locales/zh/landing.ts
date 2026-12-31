@@ -16,7 +16,18 @@ export default {
     goToDashboard: '进入控制台',
     // 新增：面向用户的价值主张
     heroSubtitle: '一个密钥，畅用多个 AI 模型',
-    heroDescription: '无需管理多个订阅账号，一站式接入 Claude、GPT、Gemini 等主流 AI 服务',
+    overview: '首页',
+    menu: '导航菜单',
+    capabilities: '平台特性',
+    usage: '用量查询',
+    headline: '一个密钥，',
+    highlight: '连接多种 AI 模型',
+    heroDescription: '通过统一的 API 调用 Claude、GPT 和 Gemini，集中管理用量与费用。',
+    examples: '接入示例',
+    instructions: '将密钥设为环境变量 API_KEY，查询可用模型。发送消息前，用返回的模型 ID 替换示例中的 MODEL_ID。',
+    createKey: '创建 API 密钥',
+    listModels: '查询模型',
+    sendMessage: '发送消息',
     tags: {
       subscriptionToApi: '订阅转 API',
       stickySession: '会话保持',
@@ -50,11 +61,11 @@ export default {
       subtitle: '简单三步，开始省心使用 AI'
     },
     features: {
-      unifiedGateway: '一键接入',
-      unifiedGatewayDesc: '获取一个 API 密钥，即可调用所有已接入的 AI 模型，无需分别申请。',
-      multiAccount: '稳定可靠',
-      multiAccountDesc: '智能调度多个上游账号，自动切换和负载均衡，告别频繁报错。',
-      balanceQuota: '用多少付多少',
+      unifiedGateway: '统一接入',
+      unifiedGatewayDesc: '使用同一套 API 调用不同模型，切换模型时无需重新配置客户端。',
+      multiAccount: '智能调度',
+      multiAccountDesc: '自动在多个上游账号间分配请求，遇到限流时切换到可用账号。',
+      balanceQuota: '按量计费',
       balanceQuotaDesc: '按实际使用量计费，支持设置配额上限，团队用量一目了然。'
     },
     // 优势对比

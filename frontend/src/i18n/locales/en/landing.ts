@@ -16,7 +16,18 @@ export default {
     goToDashboard: 'Go to Dashboard',
     // User-focused value proposition
     heroSubtitle: 'One Key, All AI Models',
-    heroDescription: 'No need to manage multiple subscriptions. Access Claude, GPT, Gemini and more with a single API key',
+    overview: 'Home',
+    menu: 'Navigation menu',
+    capabilities: 'Features',
+    usage: 'Check usage',
+    headline: 'One key, ',
+    highlight: 'many AI models',
+    heroDescription: 'Access Claude, GPT and Gemini through one API and track costs in one place.',
+    examples: 'API examples',
+    instructions: 'Create a key and set it as the API_KEY environment variable. List available models, then replace MODEL_ID in the chat example with a returned model ID.',
+    createKey: 'Create an API key',
+    listModels: 'List models',
+    sendMessage: 'Send a message',
     tags: {
       subscriptionToApi: 'Subscription to API',
       stickySession: 'Session Persistence',
@@ -50,11 +61,11 @@ export default {
       subtitle: 'Three simple steps to stress-free AI access'
     },
     features: {
-      unifiedGateway: 'One-Click Access',
+      unifiedGateway: 'Unified API',
       unifiedGatewayDesc: 'Get a single API key to call all connected AI models. No separate applications needed.',
-      multiAccount: 'Always Reliable',
-      multiAccountDesc: 'Smart routing across multiple upstream accounts with automatic failover. Say goodbye to errors.',
-      balanceQuota: 'Pay What You Use',
+      multiAccount: 'Smart routing',
+      multiAccountDesc: 'Distribute requests across accounts and switch automatically when an account hits a rate limit.',
+      balanceQuota: 'Usage-based billing',
       balanceQuotaDesc: 'Usage-based billing with quota limits. Full visibility into team consumption.'
     },
     // Comparison section

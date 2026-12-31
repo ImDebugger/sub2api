@@ -1,5 +1,44 @@
 <template>
-  <div class="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
+  <div v-if="pixel" class="pixel-scene relative isolate flex min-h-screen flex-col text-accent-900 dark:text-white">
+    <img
+      :src="isDark ? '/gateway-valley-night.png' : '/gateway-valley.png'"
+      alt=""
+      class="pixel-landscape pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full select-none object-cover sm:object-fill"
+    />
+    <header class="relative z-10 flex items-center justify-between gap-3 px-5 py-4 sm:px-10 sm:py-6">
+      <router-link to="/home" :title="t('home.overview')" class="flex min-w-0 items-center gap-2.5">
+        <img :src="siteLogo || '/logo.svg'" alt="" class="h-9 w-9 shrink-0 rounded-xl object-contain" />
+        <span class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ siteName }}</span>
+      </router-link>
+      <div class="flex shrink-0 items-center gap-2 rounded-lg border border-white/70 bg-white/70 px-1.5 py-1 dark:border-dark-700 dark:bg-dark-900/80">
+        <LocaleSwitcher class="sm:[&>button>span:first-child]:hidden" />
+        <span class="h-4 w-px bg-accent-300 dark:bg-dark-600"></span>
+        <button
+          type="button"
+          class="rounded-md p-2 text-accent-700 hover:bg-primary-100 dark:text-dark-200 dark:hover:bg-dark-700"
+          :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+          @click="toggleTheme"
+        >
+          <Icon :name="isDark ? 'sun' : 'moon'" size="md" />
+        </button>
+      </div>
+    </header>
+
+    <main class="flex flex-1 items-center justify-center px-5 pb-24 pt-7 sm:px-8 sm:pb-20">
+      <div class="pixel-panel min-w-0 w-full max-w-[424px] px-5 py-7 sm:px-9 sm:py-8">
+        <slot />
+        <div v-if="$slots.footer" class="mt-5 border-t border-dashed border-accent-200 pt-4 text-center text-sm dark:border-dark-700">
+          <slot name="footer" />
+        </div>
+      </div>
+    </main>
+
+    <footer class="truncate px-5 py-4 text-xs text-white sm:px-10 sm:py-6">
+      &copy; {{ currentYear }} {{ siteName }}
+    </footer>
+  </div>
+
+  <div v-else class="relative flex min-h-screen items-center justify-center overflow-hidden p-4">
     <!-- Background -->
     <div
       class="absolute inset-0 bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
@@ -63,11 +102,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
+import Icon from '@/components/icons/Icon.vue'
 import { useAppStore } from '@/stores'
 import { sanitizeUrl } from '@/utils/url'
 
+defineProps<{ pixel?: boolean }>()
+
+const { t } = useI18n()
 const appStore = useAppStore()
+const isDark = ref(document.documentElement.classList.contains('dark'))
+
+function toggleTheme() {
+  isDark.value = document.documentElement.classList.toggle('dark')
+  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+}
 
 const siteName = computed(() => appStore.siteName || 'Sub2API')
 const siteLogo = computed(() => sanitizeUrl(appStore.siteLogo || '', { allowRelative: true, allowDataUrl: true }))
@@ -82,6 +133,60 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.pixel-scene {
+  min-height: 100svh;
+  @apply bg-gradient-radial from-primary-50 to-primary-100 dark:from-dark-800 dark:to-dark-950;
+}
+
+.pixel-landscape {
+  height: clamp(14rem, 44vw, 80svh);
+  mask-image: linear-gradient(transparent, black 16%);
+  image-rendering: pixelated;
+}
+
+/* Stepped corners sit behind the content so menus and challenges aren't clipped. */
+.pixel-panel {
+  @apply relative isolate;
+  --step: polygon(
+    8px 0, calc(100% - 8px) 0, calc(100% - 8px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%,
+    8px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 8px 8px
+  );
+}
+
+.pixel-panel::before,
+.pixel-panel::after {
+  content: '';
+  clip-path: var(--step);
+  @apply absolute -z-10;
+}
+
+.pixel-panel::before {
+  @apply -inset-0.5 -bottom-1.5 bg-accent-800 dark:bg-primary-600;
+}
+
+.pixel-panel::after {
+  @apply inset-0 bg-white dark:bg-dark-900;
+}
+
+.pixel-scene footer {
+  text-shadow: 0 1px 3px theme('colors.dark.950');
+}
+
+@media (max-height: 820px) {
+  .pixel-scene header {
+    @apply py-4;
+  }
+
+  .pixel-scene main {
+    @apply pt-1;
+  }
+
+  .pixel-panel {
+    @apply py-6;
+  }
+}
+
 .text-gradient {
   @apply bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent;
 }

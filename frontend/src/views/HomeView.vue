@@ -91,402 +91,156 @@
   </div>
 
   <!-- Default Home Page -->
-  <div
-    v-else
-    class="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-gray-50 via-primary-50/30 to-gray-100 dark:from-dark-950 dark:via-dark-900 dark:to-dark-950"
-  >
-    <!-- Background Decorations -->
-    <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <div
-        class="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-primary-400/20 blur-3xl"
-      ></div>
-      <div
-        class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-primary-500/15 blur-3xl"
-      ></div>
-      <div
-        class="absolute left-1/3 top-1/4 h-72 w-72 rounded-full bg-primary-300/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute bottom-1/4 right-1/4 h-64 w-64 rounded-full bg-primary-400/10 blur-3xl"
-      ></div>
-      <div
-        class="absolute inset-0 bg-[linear-gradient(rgba(20,184,166,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(20,184,166,0.03)_1px,transparent_1px)] bg-[size:64px_64px]"
-      ></div>
-    </div>
+  <div v-else id="home" class="bg-white text-accent-900 dark:bg-dark-950 dark:text-white">
+    <header class="relative z-20 border-b border-accent-900/5 dark:border-dark-800" @keydown.esc="menuOpen = false">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-8 lg:h-[72px]">
+        <router-link to="/home" class="flex min-w-0 items-center gap-2.5" @click="menuOpen = false">
+          <img :src="siteLogo || '/logo.svg'" class="h-9 w-9 shrink-0 rounded-xl object-contain" alt="" />
+          <span class="truncate text-xl font-bold tracking-tight sm:text-2xl">{{ siteName }}</span>
+        </router-link>
 
-    <!-- Header -->
-    <header class="relative z-20 px-6 py-4">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between">
-        <!-- Logo -->
-        <div class="flex items-center">
-          <div class="h-10 w-10 overflow-hidden rounded-xl shadow-md">
-            <img :src="siteLogo || '/logo.svg'" alt="Logo" class="h-full w-full object-contain" />
-          </div>
-        </div>
-
-        <!-- Nav Actions -->
-        <div class="flex items-center gap-3">
-          <!-- Language Switcher -->
-          <LocaleSwitcher />
-
-          <!-- Doc Link -->
-          <a
-            v-if="docUrl"
-            :href="docUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('home.viewDocs')"
-          >
-            <Icon name="book" size="md" />
-          </a>
-
-          <!-- Model Plaza Link -->
-          <router-link
-            v-if="showModelPlazaEntry"
-            to="/model-plaza"
-            class="inline-flex items-center gap-1.5 rounded-lg p-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="t('nav.modelPlaza')"
-          >
-            <Icon name="grid" size="md" />
-            <span class="hidden sm:inline">{{ t('nav.modelPlaza') }}</span>
-          </router-link>
-
-          <!-- Theme Toggle -->
-          <button
-            @click="toggleTheme"
-            class="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:text-dark-400 dark:hover:bg-dark-800 dark:hover:text-white"
-            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
-          >
-            <Icon v-if="isDark" name="sun" size="md" />
-            <Icon v-else name="moon" size="md" />
-          </button>
-
-          <!-- Login / Dashboard Button -->
-          <router-link
-            v-if="isAuthenticated"
-            :to="dashboardPath"
-            class="inline-flex items-center gap-1.5 rounded-full bg-gray-900 py-1 pl-1 pr-2.5 transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
-          >
-            <span
-              class="flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-[10px] font-semibold text-white"
-            >
-              {{ userInitial }}
-            </span>
-            <span class="text-xs font-medium text-white">{{ t('home.dashboard') }}</span>
-            <svg
-              class="h-3 w-3 text-gray-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-              />
+        <nav
+          id="home-navigation"
+          class="home-navigation"
+          :class="menuOpen ? 'flex' : 'hidden'"
+          @click="menuOpen = false"
+        >
+          <router-link to="/home" class="current-page" aria-current="page">{{ t('home.overview') }}</router-link>
+          <button @click="featureSection?.scrollIntoView()">{{ t('home.capabilities') }}</button>
+          <router-link v-if="showModelPlazaEntry" to="/model-plaza">{{ t('nav.modelPlaza') }}</router-link>
+          <router-link to="/key-usage">{{ t('home.usage') }}</router-link>
+          <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1">
+            GitHub
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M4 12 12 4M4 4h8v8" />
             </svg>
-          </router-link>
+          </a>
+        </nav>
+
+        <div class="flex shrink-0 items-center gap-0.5 sm:gap-2">
+          <LocaleSwitcher class="sm:[&>button>span:first-child]:hidden" />
+          <button
+            class="rounded-lg p-2 text-accent-600 hover:bg-accent-100 dark:text-dark-300 dark:hover:bg-dark-800"
+            :title="isDark ? t('home.switchToLight') : t('home.switchToDark')"
+            @click="toggleTheme"
+          >
+            <Icon :name="isDark ? 'sun' : 'moon'" size="md" />
+          </button>
+          <span class="mx-2 hidden h-5 w-px bg-accent-200 sm:block dark:bg-dark-700"></span>
           <router-link
-            v-else
-            to="/login"
-            class="inline-flex items-center rounded-full bg-gray-900 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-gray-800 dark:bg-gray-800 dark:hover:bg-gray-700"
+            :to="isAuthenticated ? dashboardPath : '/login'"
+            class="inline-flex min-h-9 items-center gap-2 rounded-lg bg-accent-900 px-3 text-sm font-semibold text-white transition-colors hover:bg-accent-700 sm:px-5 dark:bg-white dark:text-dark-900 dark:hover:bg-dark-200"
           >
-            {{ t('home.login') }}
+            <span v-if="isAuthenticated && userInitial" class="hidden text-primary-400 sm:inline dark:text-primary-700">{{ userInitial }}</span>
+            {{ isAuthenticated ? t('home.dashboard') : t('home.login') }}
           </router-link>
-        </div>
-      </nav>
-    </header>
-
-    <!-- Main Content -->
-    <main class="relative z-10 flex-1 px-6 py-16">
-      <div class="mx-auto max-w-6xl">
-        <!-- Hero Section - Left/Right Layout -->
-        <div class="mb-12 flex flex-col items-center justify-between gap-12 lg:flex-row lg:gap-16">
-          <!-- Left: Text Content -->
-          <div class="flex-1 text-center lg:text-left">
-            <h1
-              class="mb-4 text-4xl font-bold text-gray-900 dark:text-white md:text-5xl lg:text-6xl"
-            >
-              {{ siteName }}
-            </h1>
-            <p class="mb-8 text-lg text-gray-600 dark:text-dark-300 md:text-xl">
-              {{ siteSubtitle }}
-            </p>
-
-            <!-- CTA Button -->
-            <div>
-              <router-link
-                :to="isAuthenticated ? dashboardPath : '/login'"
-                class="btn btn-primary px-8 py-3 text-base shadow-lg shadow-primary-500/30"
-              >
-                {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
-                <Icon name="arrowRight" size="md" class="ml-2" :stroke-width="2" />
-              </router-link>
-            </div>
-          </div>
-
-          <!-- Right: Terminal Animation -->
-          <div class="flex flex-1 justify-center lg:justify-end">
-            <div class="terminal-container">
-              <div class="terminal-window">
-                <!-- Window header -->
-                <div class="terminal-header">
-                  <div class="terminal-buttons">
-                    <span class="btn-close"></span>
-                    <span class="btn-minimize"></span>
-                    <span class="btn-maximize"></span>
-                  </div>
-                  <span class="terminal-title">terminal</span>
-                </div>
-                <!-- Terminal content -->
-                <div class="terminal-body">
-                  <div class="code-line line-1">
-                    <span class="code-prompt">$</span>
-                    <span class="code-cmd">curl</span>
-                    <span class="code-flag">-X POST</span>
-                    <span class="code-url">/v1/messages</span>
-                  </div>
-                  <div class="code-line line-2">
-                    <span class="code-comment"># Routing to upstream...</span>
-                  </div>
-                  <div class="code-line line-3">
-                    <span class="code-success">200 OK</span>
-                    <span class="code-response">{ "content": "Hello!" }</span>
-                  </div>
-                  <div class="code-line line-4">
-                    <span class="code-prompt">$</span>
-                    <span class="cursor"></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Feature Tags - Centered -->
-        <div class="mb-12 flex flex-wrap items-center justify-center gap-4 md:gap-6">
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
+          <button
+            class="rounded-lg p-2 hover:bg-accent-100 lg:hidden dark:hover:bg-dark-800"
+            :aria-expanded="menuOpen"
+            aria-controls="home-navigation"
+            :aria-label="t('home.menu')"
+            @click="menuOpen = !menuOpen"
           >
-            <Icon name="swap" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.subscriptionToApi')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="shield" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.stickySession')
-            }}</span>
-          </div>
-          <div
-            class="inline-flex items-center gap-2.5 rounded-full border border-gray-200/50 bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/80"
-          >
-            <Icon name="chart" size="sm" class="text-primary-500" />
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{
-              t('home.tags.realtimeBilling')
-            }}</span>
-          </div>
-        </div>
-
-        <!-- Features Grid -->
-        <div class="mb-12 grid gap-6 md:grid-cols-3">
-          <!-- Feature 1: Unified Gateway -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 shadow-lg shadow-blue-500/30 transition-transform group-hover:scale-110"
-            >
-              <Icon name="server" size="lg" class="text-white" />
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.unifiedGateway') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.unifiedGatewayDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 2: Account Pool -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-primary-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.multiAccount') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.multiAccountDesc') }}
-            </p>
-          </div>
-
-          <!-- Feature 3: Billing & Quota -->
-          <div
-            class="group rounded-2xl border border-gray-200/50 bg-white/60 p-6 backdrop-blur-sm transition-all duration-300 hover:shadow-xl hover:shadow-primary-500/10 dark:border-dark-700/50 dark:bg-dark-800/60"
-          >
-            <div
-              class="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 shadow-lg shadow-purple-500/30 transition-transform group-hover:scale-110"
-            >
-              <svg
-                class="h-6 w-6 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                stroke-width="1.5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"
-                />
-              </svg>
-            </div>
-            <h3 class="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-              {{ t('home.features.balanceQuota') }}
-            </h3>
-            <p class="text-sm leading-relaxed text-gray-600 dark:text-dark-400">
-              {{ t('home.features.balanceQuotaDesc') }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Supported Providers -->
-        <div class="mb-8 text-center">
-          <h2 class="mb-3 text-2xl font-bold text-gray-900 dark:text-white">
-            {{ t('home.providers.title') }}
-          </h2>
-          <p class="text-sm text-gray-600 dark:text-dark-400">
-            {{ t('home.providers.description') }}
-          </p>
-        </div>
-
-        <div class="mb-16 flex flex-wrap items-center justify-center gap-4">
-          <!-- Claude - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-400 to-orange-500"
-            >
-              <span class="text-xs font-bold text-white">C</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.claude') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- GPT - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-green-500 to-green-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">GPT</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Gemini - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600"
-            >
-              <span class="text-xs font-bold text-white">G</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.gemini') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- Antigravity - Supported -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-primary-200 bg-white/60 px-5 py-3 ring-1 ring-primary-500/20 backdrop-blur-sm dark:border-primary-800 dark:bg-dark-800/60"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-rose-500 to-pink-600"
-            >
-              <span class="text-xs font-bold text-white">A</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.antigravity') }}</span>
-            <span
-              class="rounded bg-primary-100 px-1.5 py-0.5 text-[10px] font-medium text-primary-600 dark:bg-primary-900/30 dark:text-primary-400"
-              >{{ t('home.providers.supported') }}</span
-            >
-          </div>
-          <!-- More - Coming Soon -->
-          <div
-            class="flex items-center gap-2 rounded-xl border border-gray-200/50 bg-white/40 px-5 py-3 opacity-60 backdrop-blur-sm dark:border-dark-700/50 dark:bg-dark-800/40"
-          >
-            <div
-              class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-gray-500 to-gray-600"
-            >
-              <span class="text-xs font-bold text-white">+</span>
-            </div>
-            <span class="text-sm font-medium text-gray-700 dark:text-dark-200">{{ t('home.providers.more') }}</span>
-            <span
-              class="rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500 dark:bg-dark-700 dark:text-dark-400"
-              >{{ t('home.providers.soon') }}</span
-            >
-          </div>
+            <Icon :name="menuOpen ? 'x' : 'menu'" />
+          </button>
         </div>
       </div>
+    </header>
+
+    <main @click="menuOpen = false">
+      <section class="hero relative isolate px-4 text-center">
+        <img
+          :src="isDark ? '/gateway-valley-night.png' : '/gateway-valley.png'"
+          class="landscape absolute inset-x-0 bottom-0 -z-10 w-full"
+          fetchpriority="high"
+          alt=""
+        />
+        <div class="mx-auto max-w-5xl motion-safe:animate-slide-up">
+          <p class="inline-flex max-w-full items-center gap-2 rounded-full border border-primary-600/20 bg-white/65 px-4 py-1.5 text-sm font-semibold tracking-wide text-primary-800 dark:border-primary-300/25 dark:bg-primary-400/10 dark:text-primary-200">
+            <svg width="20" height="16" viewBox="0 0 13 10" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill-rule="evenodd" d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM3 2h7v1h1v1h1v1h1v3h-1V6h-1v2H2V6H1v2H0V5h1V4h1V3h1zm0 2v2h2V4zm5 0v2h2V4zM2 8h2v1H2zm7 0h2v1H9z" />
+            </svg>
+            <span class="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">{{ siteSubtitle }}</span>
+          </p>
+          <h1 class="hero-title mt-6 font-extrabold">
+            {{ t('home.headline') }}<span class="text-primary-600 dark:text-primary-300">{{ t('home.highlight') }}</span>
+          </h1>
+          <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-accent-600 [text-wrap:balance] sm:text-lg dark:text-dark-200">
+            {{ t('home.heroDescription') }}
+          </p>
+          <div class="mt-8 flex flex-wrap justify-center gap-3 sm:gap-4">
+            <router-link
+              :to="isAuthenticated ? dashboardPath : '/login'"
+              class="hero-action group border-primary-700/30 bg-primary-700 text-white shadow-lg shadow-primary-700/20 hover:bg-primary-800 dark:bg-primary-300 dark:text-primary-950 dark:hover:bg-primary-200"
+            >
+              {{ isAuthenticated ? t('home.goToDashboard') : t('home.getStarted') }}
+              <Icon name="arrowRight" size="md" :stroke-width="2" class="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+            </router-link>
+            <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="hero-action secondary-action">
+              <Icon name="book" size="md" :stroke-width="1.8" />
+              {{ t('home.viewDocs') }}
+            </a>
+            <button v-else class="hero-action secondary-action" @click="exampleSection?.scrollIntoView()">
+              <Icon name="terminal" size="md" :stroke-width="1.8" />
+              {{ t('home.examples') }}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <ul :aria-label="t('home.providers.title')" class="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:grid-cols-3 lg:flex lg:justify-between lg:px-8 lg:py-10">
+        <li v-for="provider in providers" :key="provider.id" class="flex items-center justify-center gap-2 text-lg font-semibold tracking-tight sm:text-2xl">
+          <ProviderIcon :provider="provider.id" :size="32" class="h-6 w-6 shrink-0 sm:h-8 sm:w-8" :class="provider.color" />
+          <span :class="provider.typeface">{{ provider.label }}</span>
+        </li>
+      </ul>
+
+      <section ref="featureSection" class="border-y border-accent-200/70 bg-accent-50/70 dark:border-dark-800 dark:bg-dark-900/60" :aria-label="t('home.capabilities')">
+        <div class="mx-auto grid max-w-6xl gap-5 px-5 py-10 sm:px-8 md:grid-cols-3 lg:py-14">
+          <article v-for="(feature, index) in features" :key="feature" class="rounded-2xl border border-accent-200/80 bg-white p-6 shadow-sm lg:p-8 dark:border-dark-700 dark:bg-dark-900">
+            <div class="feature-icon" :style="{ backgroundPositionX: `${index * 50}%` }" aria-hidden="true"></div>
+            <h2 class="mb-2 mt-5 text-xl font-bold tracking-tight">{{ t(`home.features.${feature}`) }}</h2>
+            <p class="leading-7 text-accent-600 dark:text-dark-300">{{ t(`home.features.${feature}Desc`) }}</p>
+          </article>
+        </div>
+      </section>
+
+      <section ref="exampleSection" class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[2fr_3fr] lg:gap-16 lg:py-20">
+        <div>
+          <h2 class="text-3xl font-bold tracking-tight">{{ t('home.examples') }}</h2>
+          <p class="mt-4 leading-7 text-accent-600 dark:text-dark-300">{{ t('home.instructions') }}</p>
+          <router-link :to="isAuthenticated ? '/keys' : '/login'" class="mt-5 inline-flex items-center gap-2 font-semibold text-primary-700 hover:underline dark:text-primary-300">
+            {{ t('home.createKey') }} <Icon name="arrowRight" size="sm" :stroke-width="2" />
+          </router-link>
+        </div>
+        <div class="terminal-container min-w-0 overflow-hidden rounded-2xl border border-dark-700 bg-dark-900 text-sm text-dark-100 shadow-card">
+          <div class="flex flex-wrap items-center gap-x-5 border-b border-dark-700 px-4 sm:px-6">
+            <button
+              v-for="example in examples"
+              :key="example"
+              :aria-pressed="example === selectedExample"
+              class="border-b-2 py-4 font-medium"
+              :class="example === selectedExample ? 'border-primary-300 text-primary-300' : 'border-transparent text-dark-300 hover:text-white'"
+              @click="selectedExample = example; copied = false"
+            >
+              {{ t(`home.${example}`) }}
+            </button>
+            <button class="ml-auto inline-flex items-center gap-1.5 py-3 text-dark-300 hover:text-white" :title="t('common.copy')" @click="copyToClipboard(command)">
+              <Icon :name="copied ? 'check' : 'copy'" size="sm" />
+              <span class="hidden sm:inline">{{ copied ? t('common.copied') : t('common.copy') }}</span>
+            </button>
+          </div>
+          <pre class="overflow-x-auto p-4 leading-6 sm:p-6" tabindex="0"><code>{{ command }}</code></pre>
+        </div>
+      </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="relative z-10 border-t border-gray-200/50 px-6 py-8 dark:border-dark-800/50">
-      <div
-        class="mx-auto flex max-w-6xl flex-col items-center justify-center gap-4 text-center sm:flex-row sm:text-left"
-      >
-        <p class="text-sm text-gray-500 dark:text-dark-400">
-          &copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}
-        </p>
-        <div class="flex items-center gap-4">
-          <a
-            v-if="docUrl"
-            :href="docUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
-          >
-            {{ t('home.docs') }}
-          </a>
-          <a
-            :href="githubUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-sm text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-white"
-          >
-            GitHub
-          </a>
+    <footer class="border-t border-accent-200 dark:border-dark-800">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-7 text-sm text-accent-500 sm:px-8 dark:text-dark-400">
+        <p class="[overflow-wrap:anywhere]">&copy; {{ currentYear }} {{ siteName }}. {{ t('home.footer.allRightsReserved') }}</p>
+        <div class="flex gap-5">
+          <a v-if="docUrl" :href="docUrl" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ t('home.docs') }}</a>
+          <a :href="githubUrl" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
         </div>
       </div>
     </footer>
@@ -499,6 +253,8 @@ import { useI18n } from 'vue-i18n'
 import { useAuthStore, useAppStore } from '@/stores'
 import LocaleSwitcher from '@/components/common/LocaleSwitcher.vue'
 import Icon from '@/components/icons/Icon.vue'
+import ProviderIcon from '@/components/user/monitor/ProviderIcon.vue'
+import { useClipboard } from '@/composables/useClipboard'
 import { sanitizeUrl } from '@/utils/url'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
 
@@ -506,6 +262,43 @@ const { t } = useI18n()
 
 const authStore = useAuthStore()
 const appStore = useAppStore()
+
+const menuOpen = ref(false)
+const featureSection = ref<HTMLElement>()
+const exampleSection = ref<HTMLElement>()
+
+const providers = [
+  { id: 'openai', label: 'OpenAI', color: '', typeface: 'font-bold' },
+  { id: 'anthropic', label: 'Claude', color: 'text-[#d97757]', typeface: 'font-serif text-[1.14em]' },
+  { id: 'gemini', label: 'Gemini', color: 'text-blue-500', typeface: 'font-medium' },
+  { id: 'deepseek', label: 'DeepSeek', color: 'text-blue-600 dark:text-blue-400', typeface: '' },
+  { id: 'grok', label: 'Grok', color: '', typeface: '' },
+  { id: 'antigravity', label: 'Antigravity', color: 'text-indigo-500', typeface: 'font-medium' },
+]
+const features = ['unifiedGateway', 'multiAccount', 'balanceQuota']
+
+const { copyToClipboard, copied } = useClipboard()
+const examples = ['listModels', 'sendMessage'] as const
+const selectedExample = ref<(typeof examples)[number]>('listModels')
+const command = computed(() => {
+  const configured = sanitizeUrl(appStore.cachedPublicSettings?.api_base_url || '')
+  const url = new URL(configured || window.location.origin)
+  // Keep the configured path prefix, but omit credentials, query and fragment from the shell example.
+  const path = url.pathname.replace(/\/+$/, '').replace(/\/v1$/, '')
+  const base = `${url.origin}${path}/v1`.replace(/'/g, '%27')
+  const auth = '-H "Authorization: Bearer $API_KEY"'
+  if (selectedExample.value === 'listModels') {
+    return `curl '${base}/models' \\
+  ${auth}`
+  }
+  return `curl '${base}/chat/completions' \\
+  ${auth} \\
+  -H 'Content-Type: application/json' \\
+  -d '{
+    "model": "MODEL_ID",
+    "messages": [{"role": "user", "content": "Hello!"}]
+  }'`
+})
 
 // Site settings - directly from appStore (already initialized from injected config)
 const siteName = computed(() => appStore.cachedPublicSettings?.site_name || appStore.siteName || 'Sub2API')
@@ -581,164 +374,93 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Terminal Container */
-.terminal-container {
-  position: relative;
-  display: inline-block;
+.home-navigation {
+  @apply absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 text-sm font-medium text-accent-600 shadow-lg dark:bg-dark-950 dark:text-dark-300;
+  @apply lg:static lg:flex lg:shrink-0 lg:flex-row lg:items-center lg:gap-7 lg:border-none lg:p-0 lg:shadow-none xl:gap-9;
 }
 
-/* Terminal Window */
-.terminal-window {
-  width: 420px;
-  background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
-  border-radius: 14px;
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.4),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-  transform: perspective(1000px) rotateX(2deg) rotateY(-2deg);
-  transition: transform 0.3s ease;
+.home-navigation > a,
+.home-navigation > button {
+  @apply rounded-lg px-3 py-3 text-left hover:text-primary-700 lg:px-0 dark:hover:text-primary-300;
 }
 
-.terminal-window:hover {
-  transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(-4px);
+.home-navigation .current-page {
+  @apply relative font-semibold text-primary-700 dark:text-primary-300;
 }
 
-/* Terminal Header */
-.terminal-header {
-  display: flex;
-  align-items: center;
-  padding: 12px 16px;
-  background: rgba(30, 41, 59, 0.8);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.home-navigation .current-page::after {
+  @apply absolute inset-x-1 -bottom-0.5 hidden h-0.5 rounded-full bg-primary-500 content-[''] lg:block;
 }
 
-.terminal-buttons {
-  display: flex;
-  gap: 8px;
+.hero {
+  @apply bg-primary-50 dark:bg-dark-900;
+  padding-top: clamp(4.25rem, 5.8vw, 6.5rem);
+  padding-bottom: clamp(13.75rem, 16.5vw, 20rem);
 }
 
-.terminal-buttons span {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
+.landscape {
+  height: 100%;
+  image-rendering: pixelated;
 }
 
-.btn-close {
-  background: #ef4444;
-}
-.btn-minimize {
-  background: #eab308;
-}
-.btn-maximize {
-  background: #22c55e;
+.hero-title {
+  font-size: clamp(2.5rem, 4.75vw, 4.75rem);
+  line-height: 1.18;
 }
 
-.terminal-title {
-  flex: 1;
-  text-align: center;
-  font-size: 12px;
-  font-family: ui-monospace, monospace;
-  color: #64748b;
-  margin-right: 52px;
+.hero-title:lang(en) {
+  font-size: clamp(2.5rem, 5.35vw, 5.35rem);
+  letter-spacing: -0.055em;
 }
 
-/* Terminal Body */
-.terminal-body {
-  padding: 20px 24px;
-  font-family: ui-monospace, 'Fira Code', monospace;
-  font-size: 14px;
-  line-height: 2;
+.hero-action {
+  @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border px-6 font-semibold transition-colors sm:min-h-[52px] sm:px-8;
 }
 
-.code-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  opacity: 0;
-  animation: line-appear 0.5s ease forwards;
+.secondary-action {
+  @apply border-accent-900/15 bg-white text-accent-800 shadow-sm hover:bg-accent-50 dark:border-white/25 dark:bg-dark-800 dark:text-white dark:hover:bg-dark-700;
 }
 
-.line-1 {
-  animation-delay: 0.3s;
-}
-.line-2 {
-  animation-delay: 1s;
-}
-.line-3 {
-  animation-delay: 1.8s;
-}
-.line-4 {
-  animation-delay: 2.5s;
+.feature-icon {
+  width: 56px;
+  height: 56px;
+  background: url('/gateway-features.png') no-repeat 0 50% / 300% 100%;
+  image-rendering: pixelated;
 }
 
-@keyframes line-appear {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
+@media (max-width: 900px) {
+  .hero {
+    padding-top: 3rem;
+    padding-bottom: 11rem;
+    @apply bg-gradient-to-b from-primary-100 via-primary-50 to-primary-50 dark:from-dark-950 dark:via-dark-900 dark:to-dark-900;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .landscape {
+    height: 21rem;
+    mask-image: linear-gradient(transparent, black 45%);
   }
 }
 
-.code-prompt {
-  color: #22c55e;
-  font-weight: bold;
-}
-.code-cmd {
-  color: #38bdf8;
-}
-.code-flag {
-  color: #a78bfa;
-}
-.code-url {
-  color: #14b8a6;
-}
-.code-comment {
-  color: #64748b;
-  font-style: italic;
-}
-.code-success {
-  color: #22c55e;
-  background: rgba(34, 197, 94, 0.15);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 600;
-}
-.code-response {
-  color: #fbbf24;
-}
-
-/* Blinking Cursor */
-.cursor {
-  display: inline-block;
-  width: 8px;
-  height: 16px;
-  background: #22c55e;
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  0%,
-  50% {
-    opacity: 1;
+@media (max-width: 639px) {
+  .hero-title span {
+    display: block;
   }
-  51%,
-  100% {
-    opacity: 0;
-  }
-}
 
-/* Dark mode adjustments */
-:deep(.dark) .terminal-window {
-  box-shadow:
-    0 25px 50px -12px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(20, 184, 166, 0.2),
-    0 0 40px rgba(20, 184, 166, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  .hero-title {
+    font-size: clamp(2.1rem, 9vw, 2.8rem);
+  }
+
+  .hero {
+    padding-bottom: 11rem;
+  }
+
+  .landscape {
+    height: 14rem;
+    mask-image: linear-gradient(transparent, black 33%);
+  }
+
+  .hero-action {
+    @apply gap-1.5 px-3 text-sm;
+  }
 }
 </style>
